@@ -1,5 +1,5 @@
-# CLIP dummy config — for testing the multimodal pathway
-name: clip_dummy
+# CLIP config for testing the multimodal pathway
+name: clip_cifar10
 seed: 42
 device: auto
 
@@ -24,7 +24,7 @@ training:
   optimizer: adam
   scheduler: none
   log_every_n_steps: 5
-  checkpoint_dir: ./checkpoints/clip_dummy
+  checkpoint_dir: ./checkpoints/clip_cifar10
 
 loss:
   name: clip

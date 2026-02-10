@@ -29,9 +29,9 @@ class TextModality:
         return "text"
 
     def get_encoder(self) -> nn.Module:
-        from flashssl.methods.clip import DummyTextEncoder
+        from flashssl.models.encoders.text import TextEncoder
 
-        return DummyTextEncoder(vocab_size=self._vocab_size)
+        return TextEncoder(vocab_size=self._vocab_size)
 
     def preprocess(self, raw_input: Any) -> Any:
         from flashssl.models.tokenizers.simple_text import SimpleTextTokenizer

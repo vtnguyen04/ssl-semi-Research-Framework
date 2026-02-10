@@ -1,25 +1,26 @@
-"""Tests for the CLIP skeleton."""
+"""Tests for the CLIP method and text encoder."""
 
 from __future__ import annotations
 
 import torch
 
 from flashssl.losses.clip_loss import CLIPContrastiveLoss
-from flashssl.methods.clip import CLIPMethod, DummyTextEncoder
+from flashssl.methods.clip import CLIPMethod
+from flashssl.models.encoders.text import TextEncoder
 from flashssl.models.tokenizers.simple_text import SimpleTextTokenizer
 
 
-class TestDummyTextEncoder:
-    """Test the dummy text encoder."""
+class TestTextEncoder:
+    """Test the text encoder."""
 
     def test_forward_shape(self) -> None:
-        enc = DummyTextEncoder(vocab_size=256, embed_dim=64, output_dim=128)
+        enc = TextEncoder(vocab_size=256, embed_dim=64, output_dim=128)
         token_ids = torch.randint(0, 256, (4, 32))
         out = enc(token_ids)
         assert out.shape == (4, 128)
 
     def test_output_dim_property(self) -> None:
-        enc = DummyTextEncoder(output_dim=64)
+        enc = TextEncoder(output_dim=64)
         assert enc.output_dim == 64
 
 
@@ -52,10 +53,8 @@ class TestCLIPContrastiveLoss:
 
     def test_perfect_alignment(self) -> None:
         loss_fn = CLIPContrastiveLoss(temperature=0.07, learnable_temperature=False)
-        # Identity alignment: same embeddings should give low loss
         z = torch.randn(4, 64)
         loss = loss_fn(z, z)
-        # With perfect alignment loss should be small (near 0)
         assert loss.item() < 1.0
 
 

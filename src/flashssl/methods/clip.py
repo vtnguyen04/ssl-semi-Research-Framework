@@ -10,46 +10,7 @@ import torch.nn as nn
 from flashssl.core.registry import register
 from flashssl.losses.clip_loss import CLIPContrastiveLoss
 from flashssl.methods.base import BaseMethod
-
-
-class DummyTextEncoder(nn.Module):
-    """Simple text encoder for CLIP prototyping.
-
-    Embeds token IDs and averages across the sequence.
-
-    Args:
-        vocab_size: Vocabulary size.
-        embed_dim: Embedding dimension.
-        output_dim: Output dimension.
-    """
-
-    def __init__(
-        self,
-        vocab_size: int = 256,
-        embed_dim: int = 128,
-        output_dim: int = 128,
-    ) -> None:
-        super().__init__()
-        self._output_dim = output_dim
-        self.embedding = nn.Embedding(vocab_size, embed_dim)
-        self.proj = nn.Linear(embed_dim, output_dim)
-
-    @property
-    def output_dim(self) -> int:
-        return self._output_dim
-
-    def forward(self, token_ids: torch.Tensor) -> torch.Tensor:
-        """Encode token IDs.
-
-        Args:
-            token_ids: (B, L) tensor of token IDs.
-
-        Returns:
-            Text embeddings (B, output_dim).
-        """
-        x = self.embedding(token_ids)  # (B, L, D)
-        x = x.mean(dim=1)  # Average pooling
-        return self.proj(x)
+from flashssl.models.encoders.text import TextEncoder
 
 
 @register("method", "clip")
@@ -77,11 +38,10 @@ class CLIPMethod(BaseMethod):
         embed_dim: int = 128,
     ) -> None:
         super().__init__()
-        # Default to minimal encoders for prototyping
         from flashssl.models.encoders.resnet import ResNet18Encoder
 
         self.encoder = image_encoder or ResNet18Encoder()
-        self.text_encoder = text_encoder or DummyTextEncoder(output_dim=embed_dim)
+        self.text_encoder = text_encoder or TextEncoder(output_dim=embed_dim)
 
         # Optional projectors to align embedding dims
         img_dim = self.encoder.output_dim  # type: ignore[union-attr]
