@@ -56,6 +56,7 @@ class ViTTinyEncoder(nn.Module):
         embed_dim: int = 192,
         depth: int = 4,
         num_heads: int = 3,
+        **kwargs: Any,
     ) -> None:
         super().__init__()
         self._output_dim = embed_dim
@@ -80,23 +81,65 @@ class ViTTinyEncoder(nn.Module):
         nn.init.trunc_normal_(self.cls_token, std=0.02)
         nn.init.trunc_normal_(self.pos_embed, std=0.02)
 
+    def _interpolate_pos_encoding(self, num_patches: int) -> torch.Tensor:
+        """Interpolate positional embeddings for different image sizes."""
+        np_old = self.pos_embed.shape[1] - 1
+        if num_patches == np_old:
+            return self.pos_embed
+
+        class_pos_embed = self.pos_embed[:, 0]
+        patch_pos_embed = self.pos_embed[:, 1:]
+
+        dim = self.pos_embed.shape[-1]
+        w0 = h0 = int(np_old**0.5)
+        w_new = h_new = int(num_patches**0.5)
+
+        # Reshape to (1, dim, h, w) for interpolation
+        patch_pos_embed = patch_pos_embed.reshape(1, h0, w0, dim).permute(0, 3, 1, 2)
+
+        patch_pos_embed = torch.nn.functional.interpolate(
+            patch_pos_embed,
+            size=(h_new, w_new),
+            mode="bicubic",
+            align_corners=False,
+        )
+
+        # Reshape back to (1, N, dim)
+        patch_pos_embed = patch_pos_embed.permute(0, 2, 3, 1).reshape(1, -1, dim)
+
+        return torch.cat((class_pos_embed.unsqueeze(1), patch_pos_embed), dim=1)
+
     @property
     def output_dim(self) -> int:
         return self._output_dim
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(
+        self, x: torch.Tensor, return_all_tokens: bool = False
+    ) -> torch.Tensor:
         """Encode image through ViT.
 
         Args:
             x: Input tensor (B, C, H, W).
+            return_all_tokens: If True, return all tokens (B, N+1, D)
+                including CLS. If False, return CLS only (B, D).
 
         Returns:
-            CLS token representation (B, embed_dim).
+            CLS token (B, D) or all tokens (B, N+1, D).
         """
         B = x.shape[0]
         patches = self.patch_embed(x)  # (B, N, D)
         cls_tokens = self.cls_token.expand(B, -1, -1)
         tokens = torch.cat([cls_tokens, patches], dim=1)
-        tokens = tokens + self.pos_embed
+
+        # Interpolate positional embeddings if needed
+        if tokens.shape[1] != self.pos_embed.shape[1]:
+            pos_embed = self._interpolate_pos_encoding(tokens.shape[1] - 1)
+        else:
+            pos_embed = self.pos_embed
+
+        tokens = tokens + pos_embed
         tokens = self.transformer(tokens)
-        return self.norm(tokens[:, 0])  # CLS token
+        tokens = self.norm(tokens)
+        if return_all_tokens:
+            return tokens
+        return tokens[:, 0]  # CLS token

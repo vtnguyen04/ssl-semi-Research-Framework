@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import torch
 import torch.nn as nn
 import torchvision.models as models
@@ -19,7 +21,7 @@ class ResNet18Encoder(nn.Module):
         pretrained: Whether to load ImageNet pretrained weights.
     """
 
-    def __init__(self, pretrained: bool = False) -> None:
+    def __init__(self, pretrained: bool = False, **kwargs: Any) -> None:
         super().__init__()
         weights = models.ResNet18_Weights.DEFAULT if pretrained else None
         resnet = models.resnet18(weights=weights)
@@ -51,7 +53,7 @@ class ResNet50Encoder(nn.Module):
         pretrained: Whether to load ImageNet pretrained weights.
     """
 
-    def __init__(self, pretrained: bool = False) -> None:
+    def __init__(self, pretrained: bool = False, **kwargs: Any) -> None:
         super().__init__()
         weights = models.ResNet50_Weights.DEFAULT if pretrained else None
         resnet = models.resnet50(weights=weights)

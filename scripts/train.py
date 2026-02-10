@@ -19,6 +19,9 @@ import flashssl.modalities.image  # noqa: F401
 import flashssl.modalities.text  # noqa: F401
 import flashssl.models.encoders.resnet  # noqa: F401
 import flashssl.models.encoders.vit  # noqa: F401
+import flashssl.data.multicrop  # noqa: F401
+import flashssl.methods.dino  # noqa: F401
+import flashssl.methods.ibot  # noqa: F401
 import flashssl.models.projectors.mlp  # noqa: F401
 import flashssl.models.tokenizers.simple_text  # noqa: F401
 from flashssl.training.runner import run_from_yaml

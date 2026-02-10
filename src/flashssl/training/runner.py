@@ -50,9 +50,25 @@ def run_experiment(config: ExperimentConfig) -> dict[str, float]:
         prefetch_factor=config.data.prefetch_factor,
     )
 
-    # Build method
-    method_cls = get("method", config.training.method)
-    method = method_cls()
+    # Build encoder (except for CLIP which has specific logic or defaults)
+    encoder_kwargs = {"image_size": config.data.image_size}
+    if config.training.method == "clip":
+        # CLIP uses specific encoder args or defaults.
+        # For now, let's allow CLIP to use its default ResNet or pass image_encoder if needed.
+        # But our CLIP config uses 'resnet18' or 'vit_tiny'.
+        # Let's instantiate it and pass as image_encoder.
+        encoder_cls = get("encoder", config.model.encoder)
+        image_encoder = encoder_cls(**encoder_kwargs)
+
+        method_cls = get("method", config.training.method)
+        method = method_cls(image_encoder=image_encoder)
+    else:
+        # Standard methods (SimCLR, BYOL, DINO, iBOT) take 'encoder'
+        encoder_cls = get("encoder", config.model.encoder)
+        encoder = encoder_cls(**encoder_kwargs)
+
+        method_cls = get("method", config.training.method)
+        method = method_cls(encoder=encoder)
 
     # Build callbacks
     callbacks: list[Any] = [

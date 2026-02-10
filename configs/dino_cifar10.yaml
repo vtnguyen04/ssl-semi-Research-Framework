@@ -1,0 +1,37 @@
+# DINO config for CIFAR-10
+name: dino_cifar10
+seed: 42
+device: auto
+
+data:
+  dataset: cifar10
+  data_dir: ./data
+  batch_size: 64
+  num_workers: 4
+  image_size: 32
+  # Multi-crop settings
+  augmentation: multicrop
+
+model:
+  encoder: vit_tiny
+  # DINO uses its own head structure defined in the method
+
+training:
+  method: dino
+  epochs: 5
+  learning_rate: 5.0e-4
+  weight_decay: 0.04
+  optimizer: adamw
+  scheduler: cosine
+  warmup_epochs: 1
+  gradient_accumulation_steps: 1
+  max_grad_norm: 3.0
+  log_every_n_steps: 10
+  checkpoint_dir: ./checkpoints/dino_cifar10
+
+loss:
+  name: dino
+
+perf:
+  use_amp: true
+  use_compile: false
