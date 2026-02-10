@@ -1,0 +1,37 @@
+# Speed mode preset — maximum throughput settings
+name: speed_mode
+seed: 42
+device: auto
+
+data:
+  dataset: cifar10
+  data_dir: ./data
+  batch_size: 512
+  num_workers: 8
+  pin_memory: true
+  prefetch_factor: 4
+  num_views: 2
+  image_size: 32
+  augmentation: simclr
+
+model:
+  encoder: resnet18
+  projector: mlp
+
+training:
+  method: simclr
+  epochs: 100
+  learning_rate: 1.0e-3
+  optimizer: adamw
+  scheduler: cosine
+  warmup_epochs: 5
+  gradient_accumulation_steps: 1
+  log_every_n_steps: 50
+
+perf:
+  use_amp: true
+  use_compile: true
+  compile_mode: reduce-overhead
+  benchmark_cudnn: true
+  deterministic: false
+  speed_mode: true

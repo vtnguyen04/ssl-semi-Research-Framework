@@ -1,0 +1,35 @@
+# CLIP dummy config — for testing the multimodal pathway
+name: clip_dummy
+seed: 42
+device: auto
+
+data:
+  dataset: cifar10
+  data_dir: ./data
+  batch_size: 64
+  num_workers: 2
+  num_views: 2
+  image_size: 32
+  augmentation: simclr
+
+model:
+  encoder: resnet18
+  projector: mlp
+  projector_output_dim: 128
+
+training:
+  method: clip
+  epochs: 1
+  learning_rate: 1.0e-3
+  optimizer: adam
+  scheduler: none
+  log_every_n_steps: 5
+  checkpoint_dir: ./checkpoints/clip_dummy
+
+loss:
+  name: clip
+  temperature: 0.07
+
+perf:
+  use_amp: false
+  use_compile: false

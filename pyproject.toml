@@ -5,7 +5,7 @@ description = "High-performance SSL/Semi-SL multimodal framework"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
-authors = [{ name = "FlashSSL Contributors" }]
+authors = [{ name = "Vo Thanh Nguyen", email = "thcs2nguyen@gmail.com" }]
 keywords = ["self-supervised-learning", "semi-supervised-learning", "contrastive-learning", "multimodal", "pytorch"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -20,9 +20,11 @@ dependencies = [
     "torch>=2.1",
     "torchvision>=0.16",
     "pyyaml>=6.0",
+    "tqdm>=4.66",
+    "rich>=13.0",
 ]
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
     "pytest>=7.0",
     "ruff>=0.4",
@@ -50,8 +52,11 @@ select = [
     "UP",   # pyupgrade
     "B",    # bugbear
     "SIM",  # simplify
-    "TCH",  # type-checking imports
     "RUF",  # ruff-specific
+]
+ignore = [
+    "B905",    # zip strict — not needed for param iteration
+    "RUF043",  # regex metacharacters in match — acceptable in tests
 ]
 
 [tool.ruff.lint.isort]
